@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi carrito - Dulce Tentación</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff0f5;
+    color: #713d50;
+}
+
+header {
+    background: #f5b6cc;
+    text-align: center;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+    color: #783d55;
+}
+
+nav {
+    background: #ffe0eb;
+    padding: 15px;
+    text-align: center;
+}
+
+nav a {
+    color: #783d55;
+    text-decoration: none;
+    margin: 12px;
+    font-weight: bold;
+}
+
+.contenedor {
+    max-width: 750px;
+    margin: 25px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.producto {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #f3c5d5;
+    padding: 15px 0;
+}
+
+button {
+    background: #e98eae;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+button:hover {
+    background: #d96f96;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #e9b6c9;
+    border-radius: 8px;
+}
+
+.total {
+    text-align: right;
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+#confirmacion {
+    display: none;
+    background: #e4f7e8;
+    color: #27643b;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.vacio {
+    text-align: center;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍰 Dulce Tentación 🍓</h1>
+    <p>Los postres más deliciosos</p>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="backlog.html">Catálogo</a>
+    <a href="sprint.html">Mi carrito</a>
+</nav>
+
+<div class="contenedor">
+    <h2>🛒 Mi carrito</h2>
+
+    <div id="productos"></div>
+
+    <div class="total">
+        Total: $<span id="total">0</span> MXN
+    </div>
+
+    <button onclick="vaciarCarrito()">Vaciar carrito</button>
+
+    <hr>
+
+    <h2>Datos del pedido</h2>
+
+    <label>Nombre del cliente:</label>
+    <input type="text" id="nombre" placeholder="Escribe tu nombre">
+
+    <label>Tipo de entrega:</label>
+    <select id="entrega">
+        <option value="">Selecciona una opción</option>
+        <option value="Recoger en tienda">Recoger en tienda</option>
+        <option value="Entrega a domicilio">Entrega a domicilio</option>
+    </select>
+
+    <label>Comentarios adicionales:</label>
+    <textarea id="comentarios" placeholder="Escribe algún comentario..."></textarea>
+
+    <button onclick="enviarPedido()">Confirmar pedido</button>
+
+    <div id="confirmacion">
+        <h2>🎉 ¡Pedido registrado!</h2>
+        <p id="mensajeConfirmacion"></p>
+        <p>Gracias por comprar en Dulce Tentación. 💗</p>
+    </div>
+</div>
+
+<script>
+const precios = {
+    cheesecake: {nombre: "Cheesecake de fresa", precio: 55},
+    cupcake: {nombre: "Cupcake", precio: 30},
+    brownie: {nombre: "Brownie", precio: 35},
+    galletas: {nombre: "Galletas", precio: 20},
+    fresas: {nombre: "Fresas con crema", precio: 50},
+    pastel: {nombre: "Rebanada de pastel", precio: 60}
+};
+
+let carrito = JSON.parse(localStorage.getItem("dulceCart")) || {};
+
+function guardarCarrito() {
+    localStorage.setItem("dulceCart", JSON.stringify(carrito));
+}
+
+function mostrarCarrito() {
+    const contenedor = document.getElementById("productos");
+    contenedor.innerHTML = "";
+
+    let total = 0;
+    let hayProductos = false;
+
+    for (let id in carrito) {
+        let cantidad = carrito[id];
+        let producto = precios[id];
+
+        if (!producto || cantidad <= 0) continue;
+
+        hayProductos = true;
+        let subtotal = producto.precio * cantidad;
+        total += subtotal;
+
+        contenedor.innerHTML += `
+            <div class="producto">
+                <div>
+                    <strong>${producto.nombre}</strong><br>
+                    $${producto.precio} MXN x ${cantidad}
+                </div>
+
+                <div>
+                    <button onclick="cambiar('${id}', 1)">+</button>
+                    <button onclick="cambiar('${id}', -1)">-</button>
+                    <button onclick="eliminar('${id}')">Eliminar</button>
+                </div>
+            </div>
+        `;
+    }
+
+    if (!hayProductos) {
+        contenedor.innerHTML = '<p class="vacio">Tu carrito está vacío. 🍰</p>';
+    }
+
+    document.getElementById("total").textContent = total;
+}
+
+function cambiar(id, cantidad) {
+    carrito[id] = (carrito[id] || 0) + cantidad;
+
+    if (carrito[id] <= 0) {
+        delete carrito[id];
+    }
+
+    guardarCarrito();
+    mostrarCarrito();
+}
+
+function eliminar(id) {
+    delete carrito[id];
+    guardarCarrito();
+    mostrarCarrito();
+}
+
+function vaciarCarrito() {
+    carrito = {};
+    guardarCarrito();
+    mostrarCarrito();
+    document.getElementById("confirmacion").style.display = "none";
+}
+
+function enviarPedido() {
+    let nombre = document.getElementById("nombre").value.trim();
+    let entrega = document.getElementById("entrega").value;
+    let comentarios = document.getElementById("comentarios").value;
+
+    let total = 0;
+    let resumen = [];
+
+    for (let id in carrito) {
+        let producto = precios[id];
+
+        if (!producto || carrito[id] <= 0) continue;
+
+        let subtotal = producto.precio * carrito[id];
+        total += subtotal;
+
+        resumen.push(
+            producto.nombre + " x " + carrito[id]
+        );
+    }
+
+    if (resumen.length === 0) {
+        alert("Agrega al menos un producto a tu carrito.");
+        return;
+    }
+
+    if (nombre === "" || entrega === "") {
+        alert("Por favor completa tu nombre y el tipo de entrega.");
+        return;
+    }
+
+    document.getElementById("mensajeConfirmacion").innerHTML =
+        "Cliente: " + nombre +
+        "<br><br>Productos: " + resumen.join(", ") +
+        "<br><br>Entrega: " + entrega +
+        "<br><br>Comentarios: " + (comentarios || "Ninguno") +
+        "<br><br><strong>Total: $" + total + " MXN</strong>";
+
+    document.getElementById("confirmacion").style.display = "block";
+}
+
+mostrarCarrito();
+</script>
+
+</body>
+</html>
