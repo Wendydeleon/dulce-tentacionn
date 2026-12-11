@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dulce Tentación - Catálogo</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #fff3f5;
+    color: #63454b;
+}
+
+header {
+    background: #e8a1b5;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+nav {
+    background: #b96e86;
+    padding: 18px;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 15px;
+    font-weight: bold;
+}
+
+main {
+    width: 90%;
+    margin: 30px auto;
+    text-align: center;
+}
+
+h2 {
+    color: #bd718b;
+}
+
+.catalogo {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 3px 10px #e7cbd2;
+}
+
+.postre {
+    font-size: 55px;
+}
+
+.precio {
+    color: #b96e86;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+button {
+    background: #bd718b;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #914b65;
+}
+
+footer {
+    background: #b96e86;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🍓 Nuestro Catálogo 🍰</h1>
+    <p>¡Encuentra tu postre favorito!</p>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="backlog.html">Catálogo</a>
+    <a href="sprint.html">Mi carrito (<span id="cantidad">0</span>)</a>
+</nav>
+
+<main>
+
+<h2>Todos nuestros postres</h2>
+<p>Precios expresados en pesos mexicanos (MXN).</p>
+
+<div class="catalogo" id="catalogo"></div>
+
+</main>
+
+<footer>
+    <p>Dulce Tentación | Hecho con amor 💗</p>
+</footer>
+
+<script>
+
+const postres = [
+    {
+        id: "cheesecake",
+        nombre: "Cheesecake de fresa",
+        precio: 55,
+        emoji: "🍓",
+        descripcion: "Pastel de queso con cubierta de fresa."
+    },
+    {
+        id: "cupcake",
+        nombre: "Cupcake",
+        precio: 30,
+        emoji: "🧁",
+        descripcion: "Pastelito con delicioso betún."
+    },
+    {
+        id: "brownie",
+        nombre: "Brownie de chocolate",
+        precio: 35,
+        emoji: "🍫",
+        descripcion: "Brownie suave y chocolatoso."
+    },
+    {
+        id: "galletas",
+        nombre: "Galletas",
+        precio: 20,
+        emoji: "🍪",
+        descripcion: "Galletas con chispas de chocolate."
+    },
+    {
+        id: "fresas",
+        nombre: "Fresas con crema",
+        precio: 50,
+        emoji: "🍓",
+        descripcion: "Fresas frescas con crema."
+    },
+    {
+        id: "pastel",
+        nombre: "Rebanada de pastel",
+        precio: 60,
+        emoji: "🍰",
+        descripcion: "Deliciosa rebanada de pastel."
+    }
+];
+
+let carrito = JSON.parse(localStorage.getItem("dulceCart") || "{}");
+
+function guardarCarrito() {
+    localStorage.setItem("dulceCart", JSON.stringify(carrito));
+    actualizarCantidad();
+}
+
+function actualizarCantidad() {
+    let total = Object.values(carrito).reduce((a, b) => a + b, 0);
+    document.getElementById("cantidad").textContent = total;
+}
+
+function agregar(id) {
+    carrito[id] = (carrito[id] || 0) + 1;
+    guardarCarrito();
+    alert("¡Postre agregado al carrito! 💗");
+}
+
+function mostrarPostres() {
+    const catalogo = document.getElementById("catalogo");
+
+    catalogo.innerHTML = postres.map(p => `
+        <div class="card">
+            <div class="postre">${p.emoji}</div>
+            <h3>${p.nombre}</h3>
+            <p>${p.descripcion}</p>
+            <p class="precio">$${p.precio} MXN</p>
+            <button onclick="agregar('${p.id}')">
+                Agregar al carrito 🛒
+            </button>
+        </div>
+    `).join("");
+}
+
+mostrarPostres();
+actualizarCantidad();
+
+</script>
+
+</body>
+</html>
